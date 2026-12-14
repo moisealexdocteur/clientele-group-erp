@@ -6,7 +6,9 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 ### Ajouté
 
-- Page de connexion : lien vers le courriel professionnel, sans partage des identifiants ERP. À mettre en service seulement après activation du webmail.
+- Accès à la messagerie depuis la connexion, le choix de société et les espaces authentifiés de l'ERP, sur ordinateur et mobile.
+- Accès à l'ERP depuis la connexion et le menu du webmail, via un plugin Roundcube local.
+- Les comptes et les sessions restent distincts. Aucun mot de passe ni jeton n'est transmis entre les deux services.
 
 ## Non publié - branche feat/stock-motos-clients-recus
 
@@ -603,3 +605,4 @@ Livraison 1 des retours de recette. Détail : `docs/23_Reservations_paiements_et
 - Sélection du module pilote.
 - Mise en œuvre du noyau applicatif.
 - Création de l'environnement de préproduction.
+

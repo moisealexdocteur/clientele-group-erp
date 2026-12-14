@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useSessionStore } from '../stores/session'
 import { useRequest } from '../composables/useRequest'
 import { roleLabel } from '../lib/labels'
+import { WEBMAIL_URL } from '../lib/links'
 import InlineAlert from '../components/ui/InlineAlert.vue'
 
 const session = useSessionStore()
@@ -66,6 +67,9 @@ async function signOut(): Promise<void> {
       <RouterLink v-if="session.isOwner" class="btn btn-secondary btn-block" :to="{ name: 'system.companies' }">
         Ouvrir la configuration système
       </RouterLink>
+      <a class="btn btn-secondary btn-block" :href="WEBMAIL_URL" target="_blank" rel="noopener noreferrer" aria-label="Ouvrir la messagerie professionnelle dans un nouvel onglet">
+        Ouvrir la messagerie
+      </a>
       <button class="btn btn-ghost" type="button" @click="signOut">Fermer la session</button>
     </div>
   </main>
@@ -101,3 +105,4 @@ async function signOut(): Promise<void> {
   line-height: 1.1;
 }
 </style>
+

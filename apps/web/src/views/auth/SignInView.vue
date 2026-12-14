@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useSessionStore } from '../../stores/session'
 import { useAppStore } from '../../stores/app'
 import { useRequest } from '../../composables/useRequest'
+import { WEBMAIL_URL } from '../../lib/links'
 import FormField from '../../components/ui/FormField.vue'
 import InlineAlert from '../../components/ui/InlineAlert.vue'
 
@@ -56,7 +57,7 @@ async function submit(): Promise<void> {
 
   <a
     class="btn btn-secondary btn-block"
-    href="https://webmail.clientelegroup.tech/"
+    :href="WEBMAIL_URL"
     target="_blank"
     rel="noopener noreferrer"
     aria-label="Ouvrir le courriel professionnel dans un nouvel onglet"
@@ -64,3 +65,4 @@ async function submit(): Promise<void> {
     Ouvrir le courriel professionnel
   </a>
 </template>
+

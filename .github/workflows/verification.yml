@@ -27,6 +27,8 @@ jobs:
             echo "Le caractère typographique U+2014 est interdit. Utilisez le tiret ASCII."
             exit 1
           fi
+      - name: Tester le déploiement du portail
+        run: python3 infra/roundcube/tests/test_deployer.py
 
   api:
     runs-on: ubuntu-latest
@@ -42,6 +44,8 @@ jobs:
           coverage: none
       - name: Valider Composer
         run: composer validate --no-check-publish --no-check-lock
+      - name: Tester les raccourcis du webmail
+        run: php ../../infra/roundcube/tests/portail_test.php
       - name: Installer les dépendances API
         run: composer install --no-interaction --prefer-dist --no-progress
       - name: Tester l'API
@@ -100,3 +104,4 @@ jobs:
           context: .
           file: apps/web/Dockerfile
           push: false
+
