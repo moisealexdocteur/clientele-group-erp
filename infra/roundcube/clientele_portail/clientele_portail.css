@@ -1,0 +1,33 @@
+#login-footer a.clientele-erp-login {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 48px;
+  margin-top: 0.75rem;
+  padding: 0.6rem 1rem;
+  border: 1px solid currentColor;
+  border-radius: 0.25rem;
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+#login-footer a.clientele-erp-login:focus-visible,
+#taskmenu a.clientele-erp-task:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+#taskmenu a.clientele-erp-task {
+  min-width: 48px;
+  min-height: 48px;
+}
+
+#taskmenu a.clientele-erp-task::before {
+  display: block;
+  font-family: 'Icons';
+  font-weight: 900;
+  content: '\f1ad';
+}

@@ -20,6 +20,13 @@ Une même société peut posséder plusieurs sites, chacun avec son adresse prop
 
 ## 3. Règles transversales
 
+### Accès à la messagerie professionnelle
+
+- Depuis la connexion de l'ERP, le choix de société et les espaces authentifiés, un lien clairement identifié ouvre la messagerie dans un nouvel onglet.
+- Depuis la connexion du webmail et son menu principal, un lien ouvre l'ERP dans un nouvel onglet.
+- L'ERP et le webmail conservent des comptes et des sessions distincts. Aucun mot de passe, code de sécurité, jeton ou identifiant personnel n'est transmis dans les liens. Ces raccourcis ne constituent pas une authentification unique.
+- Les liens restent accessibles au clavier et au toucher, sans masquer la connexion ou les tâches métier.
+
 ### 3.1 Langue, date et fuseau horaire
 
 - L'interface de la première version est entièrement en français, sans sélecteur de langue affiché.
@@ -286,3 +293,4 @@ Tous les rapports respectent les permissions. Un utilisateur voit seulement les 
 ## 16. Hors périmètre initial
 
 Les éléments suivants ne seront ajoutés qu'après étude spécifique : intégration bancaire automatique, passerelle de carte choisie, facturation électronique gouvernementale, intégration de pompe à carburant, paie avec calcul légal automatique non validé, intégration de balance réseau, synchronisation avec ERP tiers et application mobile native.
+

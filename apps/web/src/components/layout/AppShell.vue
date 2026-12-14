@@ -6,6 +6,7 @@ import { useSessionStore } from '../../stores/session'
 import { formatDate, formatTime } from '../../lib/time'
 import { initials } from '../../lib/text'
 import { formatRate } from '../../lib/money'
+import { WEBMAIL_URL } from '../../lib/links'
 import AppIcon from '../ui/AppIcon.vue'
 import type { NavItem } from './nav'
 import SheetDialog from '../ui/SheetDialog.vue'
@@ -82,6 +83,10 @@ async function signOut(): Promise<void> {
           <AppIcon :name="item.icon" />
           <span>{{ item.label }}</span>
         </RouterLink>
+        <a class="rail-link" :href="WEBMAIL_URL" target="_blank" rel="noopener noreferrer" aria-label="Ouvrir la messagerie professionnelle dans un nouvel onglet">
+          <AppIcon name="mail" />
+          <span>Messagerie</span>
+        </a>
       </nav>
       <div class="rail-footer">
         <component
@@ -114,6 +119,10 @@ async function signOut(): Promise<void> {
         <span class="topbar-company">{{ contextName }}</span>
         <span class="topbar-time">{{ clockTime }}</span>
       </button>
+      <a class="topbar-webmail" :href="WEBMAIL_URL" target="_blank" rel="noopener noreferrer" aria-label="Ouvrir la messagerie professionnelle dans un nouvel onglet">
+        <AppIcon name="mail" />
+        <span>Messagerie</span>
+      </a>
       <button class="topbar-account" type="button" aria-label="Compte et société" @click="accountOpen = true">
         <span class="avatar" aria-hidden="true">{{ initials(session.user?.name) }}</span>
         <span class="status-dot" :class="app.serverStatus"></span>
@@ -257,6 +266,34 @@ async function signOut(): Promise<void> {
   flex: none;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
+}
+
+.topbar-webmail {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  min-width: 64px;
+  min-height: 48px;
+  border-radius: var(--radius-control);
+  color: var(--ink);
+  font-size: 0.65rem;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+}
+
+.topbar-webmail:hover,
+.topbar-webmail:focus-visible {
+  background: var(--surface-hover);
+}
+
+@media (max-width: 360px) {
+  .topbar-time {
+    display: none;
+  }
 }
 
 .topbar-account {
@@ -534,3 +571,4 @@ async function signOut(): Promise<void> {
   }
 }
 </style>
+
