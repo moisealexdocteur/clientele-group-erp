@@ -53,4 +53,14 @@ async function submit(): Promise<void> {
     </button>
     <RouterLink class="btn btn-ghost" :to="{ name: 'password.request' }">J’ai oublié mon mot de passe</RouterLink>
   </form>
+
+  <a
+    class="btn btn-secondary btn-block"
+    href="https://webmail.clientelegroup.tech/"
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label="Ouvrir le courriel professionnel dans un nouvel onglet"
+  >
+    Ouvrir le courriel professionnel
+  </a>
 </template>

@@ -2,6 +2,12 @@
 
 Toutes les modifications notables de ce projet sont documentées ici.
 
+## Non publié - branche feat/webmail-connexion
+
+### Ajouté
+
+- Page de connexion : lien vers le courriel professionnel, sans partage des identifiants ERP. À mettre en service seulement après activation du webmail.
+
 ## Non publié - branche feat/stock-motos-clients-recus
 
 ### Ajouté
