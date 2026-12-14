@@ -50,7 +50,7 @@ elif a[0] == 'run':
 elif a[0] == 'inspect':
     if '--format' in a:
         if '{{.Config.Image}}' in a:
-            print(os.environ.get('TEST_APP_IMAGE', 'ghcr.io/moisealexdocteur/clientele-group-erp-app:sha-11c3f27'))
+            print(os.environ.get('TEST_APP_IMAGE', 'ghcr.io/moisealexdocteur/clientele-group-erp-app:sha-ca477fb'))
         else:
             print('sha256:new' if state.read_text() == 'new' else 'sha256:old')
     else:

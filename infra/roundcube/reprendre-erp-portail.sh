@@ -56,7 +56,7 @@ docker image inspect "$CLIENTELE_IMAGE" >/dev/null 2>&1 || { echo 'Image absente
 CLIENTELE_TARGET_ID="$(docker image inspect --format '{{.Id}}' "$CLIENTELE_IMAGE")"
 CLIENTELE_APP_IMAGE="$(docker inspect --format '{{.Config.Image}}' clientele-erp-preprod-app-1)"
 case "$CLIENTELE_APP_IMAGE" in
-  ghcr.io/moisealexdocteur/clientele-group-erp-app:sha-11c3f27|ghcr.io/moisealexdocteur/clientele-group-erp-app:sha-a1fa5f9) ;;
+  ghcr.io/moisealexdocteur/clientele-group-erp-app:sha-ca477fb|ghcr.io/moisealexdocteur/clientele-group-erp-app:sha-11c3f27|ghcr.io/moisealexdocteur/clientele-group-erp-app:sha-a1fa5f9) ;;
   *)
     echo "Version de l’API active : $CLIENTELE_APP_IMAGE"
     echo 'Compatibilité de l’API à vérifier. Aucune modification.'
