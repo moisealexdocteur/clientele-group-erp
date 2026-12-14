@@ -1,4 +1,5 @@
 import os
+import json
 from pathlib import Path
 import subprocess
 import tempfile
@@ -20,6 +21,14 @@ class DeploiementTest(unittest.TestCase):
         self.compose = self.mail / 'compose.yaml'
         self.original = 'services:\n  webmail:\n    volumes:\n      - ./config:/var/roundcube/config:ro\n'
         self.compose.write_text(self.original, encoding='utf-8')
+        self.erp = self.root / 'erp-preprod'
+        self.erp.mkdir()
+        self.erp_compose = self.erp / 'compose.yaml'
+        self.erp_original = ('name: clientele-erp-preprod\nservices:\n  web:\n'
+                             '    image: ghcr.io/moisealexdocteur/clientele-group-erp-web:sha-old\n'
+                             '    networks:\n      - private\nnetworks:\n  private:\n    name: private-net\n')
+        self.erp_compose.write_text(self.erp_original, encoding='utf-8')
+        (self.erp / '.env').write_text('APP_ENV=preprod\n', encoding='utf-8')
         self.logo_config = self.mail / 'config/clientele.php'
         self.logo_config.write_text("<?php\n// Configuration existante et logo\n", encoding='utf-8')
         self.before = self.logo_config.read_bytes()
@@ -35,16 +44,30 @@ class DeploiementTest(unittest.TestCase):
         self.fake(bindir, 'sleep', '#!/bin/sh\nexit 0\n')
         self.fake(bindir, 'runuser', '#!/bin/sh\nprintf "runuser\\n" >> "$TEST_CALLS"\n')
         self.fake(bindir, 'docker', '''#!/usr/bin/env python3
-import os, sys
+import os, pathlib, sys
 a = sys.argv[1:]
 with open(os.environ['TEST_CALLS'], 'a', encoding='utf-8') as log:
-    log.write('docker ' + ' '.join(a[:4]) + '\\n')
+    log.write('docker ' + ' '.join(a) + '\\n')
 if a[0] == 'inspect':
-    print(os.environ['TEST_CONFIG'] if 'Mounts' in a[2] else 'true')
+    if '--format' in a:
+        print(os.environ['TEST_CONFIG'] if 'Mounts' in a[2] else 'true')
+    else:
+        import json
+        print(json.dumps([{'Config': {'Image': 'ghcr.io/moisealexdocteur/clientele-group-erp-web:sha-old',
+                                     'Labels': {}},
+                           'NetworkSettings': {'Networks': {'private-net': {}}}}]))
 elif a[0] == 'exec':
-    assert '<?php' in sys.stdin.read()
-elif a[0] == 'compose':
+    if '-i' in a:
+        assert '<?php' in sys.stdin.read()
+elif a[0] == 'image':
     pass
+elif a[0] == 'compose':
+    if '--format' in a and 'json' in a:
+        import json
+        content = pathlib.Path(a[a.index('-f') + 1]).read_text()
+        image = next(line.strip().split(' ', 1)[1] for line in content.splitlines() if line.strip().startswith('image: '))
+        print(json.dumps({'name': 'clientele-erp-preprod', 'services': {'web': {'image': image, 'networks': {'private': {}}}},
+                          'networks': {'private': {'name': 'private-net'}}}))
 else:
     raise SystemExit(1)
 ''')
@@ -57,6 +80,8 @@ if any('raw.githubusercontent.com' in x for x in a):
     shutil.copyfile(pathlib.Path(os.environ['TEST_PLUGIN']) / url.rsplit('/', 1)[1], out)
 elif os.environ.get('TEST_FAIL_HTTP'):
     raise SystemExit(22)
+elif any('/api/health' in x for x in a):
+    out.write_text('{"status":"ok","service":"clientele-group-erp-api"}', encoding='utf-8')
 else:
     out.write_text('<a class="clientele-erp-login">ERP</a>', encoding='utf-8')
 ''')
@@ -65,6 +90,7 @@ else:
                         TEST_CALLS=str(self.calls), TEST_CONFIG=str(self.mail / 'config'),
                         TEST_PLUGIN=str(PLUGIN))
         self.source = INSTALLER.replace('/opt/clientele/webmail', str(self.mail))
+        self.source = self.source.replace('/opt/clientele/erp-preprod', str(self.erp))
         self.source = self.source.replace('/home/clientele-deploy', str(fake_home))
         self.source = self.source.replace('( : < /dev/tty )', 'true').replace('</dev/tty', '</dev/null')
 
@@ -78,7 +104,7 @@ else:
         return subprocess.run(['bash', '-s', 'a' * 40], input=self.source,
                               text=True, capture_output=True, env=self.env, timeout=20)
 
-    def test_installe_sans_ecraser_logo_et_relance_erp(self):
+    def test_installe_sans_ecraser_logo_et_modifie_uniquement_web(self):
         result = self.run_installer()
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(self.logo_config.read_bytes(), self.before)
@@ -86,7 +112,9 @@ else:
         self.assertEqual((self.mail / 'plugins/clientele_portail/clientele_portail.php').read_bytes(),
                          (PLUGIN / 'clientele_portail.php').read_bytes())
         self.assertTrue((self.mail / 'config/zz-clientele-portail.php').is_file())
-        self.assertEqual(self.calls.read_text().count('runuser'), 2)
+        self.assertIn('sha-aaaaaaa', self.erp_compose.read_text())
+        self.assertIn('up -d --no-deps --pull never web\n', self.calls.read_text())
+        self.assertNotIn('up -d --no-deps --pull never app', self.calls.read_text())
 
     def test_ne_remplace_pas_un_plugin_different(self):
         folder = self.mail / 'plugins/clientele_portail'
@@ -96,7 +124,7 @@ else:
         self.assertNotEqual(result.returncode, 0)
         self.assertEqual(self.compose.read_text(), self.original)
         self.assertEqual((folder / 'clientele_portail.php').read_text(), 'existant')
-        self.assertNotIn('runuser', self.calls.read_text())
+        self.assertEqual(self.erp_compose.read_text(), self.erp_original)
 
     def test_restaurer_si_webmail_ne_repond_pas(self):
         self.env['TEST_FAIL_HTTP'] = '1'
@@ -105,7 +133,7 @@ else:
         self.assertEqual(self.compose.read_text(), self.original)
         self.assertEqual(self.logo_config.read_bytes(), self.before)
         self.assertFalse((self.mail / 'config/zz-clientele-portail.php').exists())
-        self.assertNotIn('runuser', self.calls.read_text())
+        self.assertEqual(self.erp_compose.read_text(), self.erp_original)
 
 
 if __name__ == '__main__':
